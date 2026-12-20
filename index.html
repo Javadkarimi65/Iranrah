@@ -1,19 +1,81 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#092b35"><title>ایران‌راه | سفر هوشمند</title>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071f2b">
+<meta name="description" content="ایران‌راه؛ سامانه هوشمند سفر، حمل‌ونقل عمومی و باربری در ایران">
+<title>ایران‌راه | سفر هوشمند در ایران</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4f8f6;color:#12313a;line-height:1.9}a{text-decoration:none;color:inherit}.wrap{max-width:1080px;margin:auto;padding:0 20px}header,footer{background:#092b35;color:#fff}nav{height:72px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:23px;font-weight:bold}.brand span{display:inline-grid;place-items:center;background:linear-gradient(135deg,#29b99b,#f2bd55);color:#092b35;border-radius:12px;width:40px;height:40px;margin-left:8px}.btn{display:inline-block;background:#f3bd55;color:#18343a;padding:10px 18px;border:0;border-radius:12px;font:inherit;font-weight:bold;cursor:pointer}.hero{background:radial-gradient(circle at 20% 20%,#176a69,#0c4249 45%,#092b35);color:white;padding:65px 0}.heroGrid{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.5;margin:10px 0}.hero p{color:#d3e6e1}.visual{height:250px;border:1px solid #ffffff40;background:#ffffff12;border-radius:26px;display:grid;place-items:center;font-size:110px;position:relative}.visual small{position:absolute;background:white;color:#08776e;border-radius:10px;padding:5px 10px;font-size:13px}.visual small:first-child{top:18px;right:18px}.visual small:last-child{bottom:18px;left:18px}.search{background:#fff;padding:22px;border-radius:18px;box-shadow:0 12px 35px #12313a15;margin-top:-25px;position:relative}.fields{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px}.field label{display:block;font-size:12px;color:#60777d}.field input,.field select{width:100%;padding:12px;border:1px solid #dce8e3;border-radius:10px;font:inherit;background:#fbfdfc}.result{color:#08776e;font-weight:bold;min-height:26px;margin-top:8px}section{padding:52px 0}.heading{text-align:center;margin-bottom:26px}.heading h2{margin:0;font-size:28px}.heading p,.card p{color:#60777d}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:white;border:1px solid #e6eeea;border-radius:17px;padding:20px}.icon{font-size:27px;background:#dff5ed;width:48px;height:48px;border-radius:13px;display:grid;place-items:center}.card h3{margin:10px 0 4px}.card p{font-size:14px;margin:0}.notice{background:#e8f4ee;border:1px solid #cfe7d9;padding:16px 18px;border-radius:15px;margin-top:18px;font-size:14px;color:#24564e}footer{padding:25px 0}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}small{color:#b4ccc4}@media(max-width:720px){.heroGrid{grid-template-columns:1fr}.visual{height:190px}.fields{grid-template-columns:1fr 1fr}.fields button{grid-column:span 2}.cards{grid-template-columns:1fr}.links{display:none}}
-</style></head><body>
-<header><div class="wrap"><nav><div class="brand"><span>✦</span>ایران‌راه</div><div class="links"><a href="#search">جست‌وجوی سفر</a>　<a href="#services">خدمات</a>　<a href="#about">درباره ما</a></div><a class="btn" href="#search">شروع سفر</a></nav></div></header>
-<main><div class="hero"><div class="wrap heroGrid"><div><b style="color:#9fe2ce">همراه هوشمند جابه‌جایی در ایران</b><h1>راهت را پیدا کن؛<br>با خیال آسوده سفر کن</h1><p>ایران‌راه، مسیر ساده‌تری برای دسترسی به حمل‌ونقل عمومی، سفرهای بین‌شهری و خدمات باربری در شهرهای ایران می‌سازد.</p><a class="btn" href="#search">جست‌وجوی مسیر</a></div><div class="visual"><small>📍 مبدأ سفر</small>🚌<small>🏁 مقصد شما</small></div></div></div>
-<div class="wrap"><div class="search" id="search"><div class="fields"><div class="field"><label for="from">مبدأ</label><input id="from" placeholder="مثلاً ایلام"></div><div class="field"><label for="to">مقصد</label><input id="to" placeholder="مثلاً تهران"></div><div class="field"><label for="kind">نوع جابه‌جایی</label><select id="kind"><option>همه وسایل حمل‌ونقل</option><option>اتوبوس</option><option>تاکسی و سواری</option><option>قطار</option><option>هواپیما</option><option>باربری</option></select></div><button class="btn" onclick="searchTrip()">جست‌وجو</button></div><div id="result" class="result" aria-live="polite"></div></div></div>
-<section id="services"><div class="wrap"><div class="heading"><h2>همه راه‌ها، در یک مسیر</h2><p>خدماتی برای مسافران، شرکت‌های حمل‌ونقل و صاحبان بار</p></div><div class="cards">
-<div class="card"><div class="icon">🚌</div><h3>سفرهای عمومی</h3><p>اطلاعات سفرهای اتوبوس، تاکسی، قطار و سایر روش‌های جابه‌جایی.</p></div>
-<div class="card"><div class="icon">📦</div><h3>خدمات باربری</h3><p>بخش ویژه معرفی خدمات حمل بار و ارتباط با شرکت‌ها و رانندگان.</p></div>
-<div class="card"><div class="icon">🏢</div><h3>پنل شرکت‌ها</h3><p>فضای اختصاصی برای ثبت‌نام شرکت‌های حمل‌ونقل و مدیریت خدمات.</p></div>
-<div class="card"><div class="icon">🤝</div><h3>پنل بازاریاب</h3><p>جذب مسافر و همکاری در ثبت‌نام شرکت‌ها با امکان تعریف پورسانت.</p></div>
-<div class="card"><div class="icon">🗺️</div><h3>راهنمای مسیر</h3><p>اطلاعات مسیرها با برنامه‌ریزی برای امکانات آنلاین و آفلاین.</p></div>
-<div class="card"><div class="icon">📱</div><h3>همراه در سفر</h3><p>رابط فارسی و راست‌چین، قیمت‌ها به تومان و پشتیبانی تقویم شمسی.</p></div></div>
-<div class="notice"><b>نسخه آزمایشی:</b> این صفحه نمونه نمایشی رابط کاربری است. جست‌وجو صرفاً نمایشی است؛ رزرو واقعی، پرداخت، داده زنده مسیرها و پنل‌های متصل به سرور هنوز فعال نیستند و در مراحل بعدی توسعه داده می‌شوند.</div></div></section>
-<section id="about"><div class="wrap heading"><h2>ایران‌راه؛ از یک شهر تا سراسر ایران</h2><p>هدف ما ساده‌تر کردن دسترسی به خدمات حمل‌ونقل برای همه است.</p></div></section></main>
-<footer><div class="wrap"><b>✦ ایران‌راه</b><small>© نسخه آزمایشی ۰٫۱</small></div></footer>
-<script>function searchTrip(){let a=document.getElementById('from').value.trim(),b=document.getElementById('to').value.trim(),k=document.getElementById('kind').value,r=document.getElementById('result');r.textContent=!a||!b?'لطفاً مبدأ و مقصد را وارد کنید.':'مسیر «'+a+'» به «'+b+'» برای «'+k+'» در نسخه آزمایشی ثبت نمایشی شد؛ رزرو واقعی هنوز فعال نیست.'}</script></body></html>
+:root{--navy:#071f2b;--navy2:#0d3440;--teal:#16b99a;--gold:#f2bd61;--ink:#142f38;--muted:#71848a;--paper:#f3f7f6;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}a{text-decoration:none;color:inherit}button,input,select{font:inherit}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 6px 24px #071f2b22}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:900;white-space:nowrap}.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,var(--teal),var(--gold));color:var(--navy);display:grid;place-items:center;font-size:24px}.navlinks{display:flex;align-items:center;gap:26px;color:#d4e4e3;font-size:14px}.navlinks a:hover{color:var(--gold)}.btn{border:0;border-radius:13px;padding:11px 20px;background:var(--gold);color:#172f35;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}.btn-outline{background:#ffffff12;border:1px solid #ffffff45;color:#fff}
+.hero{position:relative;overflow:hidden;color:#fff;min-height:440px;display:flex;align-items:center;background:linear-gradient(90deg,rgba(5,28,39,.94) 0%,rgba(5,35,43,.78) 48%,rgba(5,35,43,.28) 100%),url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1900&q=85') center 52%/cover no-repeat}.hero:after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(90deg,var(--gold),var(--teal))}.hero-inner{position:relative;z-index:1;padding:70px 0 92px;max-width:680px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#a8e8d8;font-size:14px;font-weight:bold}.eyebrow:before{content:"";width:24px;height:2px;background:var(--gold)}h1{font-size:clamp(34px,5vw,56px);line-height:1.5;margin:12px 0 14px;letter-spacing:-1px}.hero p{font-size:16px;color:#e0edeb;max-width:600px;margin:0 0 25px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.search-wrap{position:relative;margin-top:-42px;z-index:5}.search-panel{background:#fff;border:1px solid #e6eeeb;border-radius:22px;padding:22px;box-shadow:0 18px 50px #092b351b}.search-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.search-title strong{font-size:18px}.search-title span{font-size:12px;color:var(--muted)}.fields{display:grid;grid-template-columns:1fr 1fr 1.15fr auto;gap:12px}.field label{display:block;color:#637a80;font-size:12px;margin:0 0 5px}.field input,.field select{width:100%;height:48px;border:1px solid #dce7e4;background:#f9fbfa;border-radius:12px;padding:0 13px;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #16b99a20}.search-btn{align-self:end;height:48px;min-width:120px}.result{min-height:24px;color:#087c69;font-size:13px;margin-top:8px}
+section{padding:66px 0}.section-head{text-align:center;margin:0 auto 30px}.section-head .kicker{color:#0a9b80;font-weight:bold;font-size:13px}.section-head h2{font-size:29px;margin:4px 0}.section-head p{margin:0;color:var(--muted);font-size:14px}.service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.service{background:#fff;border:1px solid #e5eeea;border-radius:18px;overflow:hidden;transition:.22s;box-shadow:0 5px 18px #153d3710}.service:hover{transform:translateY(-5px);box-shadow:0 14px 28px #153d3718;border-color:#b9e5d8}.service-art{height:125px;display:flex;align-items:center;justify-content:center;font-size:54px;background:linear-gradient(135deg,#dff5ee,#eff8f5);position:relative}.service:nth-child(2) .service-art{background:linear-gradient(135deg,#fff0d6,#fff8eb)}.service:nth-child(3) .service-art{background:linear-gradient(135deg,#e1eafa,#f2f5fc)}.service:nth-child(4) .service-art{background:linear-gradient(135deg,#e8e4fa,#f6f3ff)}.service-art:after{content:"";position:absolute;width:90px;height:90px;border:1px solid #ffffffb0;border-radius:50%}.service-body{padding:16px}.service h3{margin:0 0 4px;font-size:17px}.service p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}.service a{display:inline-block;margin-top:10px;color:#07866f;font-size:12px;font-weight:bold}
+.tools-section{background:#eaf2ef}.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tool{display:flex;gap:14px;align-items:center;padding:17px;background:#fff;border:1px solid #e0ebe6;border-radius:16px}.tool-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;background:#e4f6ef;border-radius:14px;font-size:23px}.tool h3{margin:0;font-size:15px}.tool p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.banner{background:linear-gradient(115deg,#0b3c46,#092630);color:#fff;border-radius:24px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px}.banner h2{margin:0 0 5px;font-size:23px}.banner p{margin:0;color:#c5dcd7;font-size:13px}.banner .btn{white-space:nowrap}
+.notice{margin-top:22px;padding:14px 17px;border-radius:14px;background:#fff8e9;border:1px solid #f3dfb7;color:#725322;font-size:12px}
+footer{background:var(--navy);color:#fff;padding:30px 0 90px}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer-inner p{margin:4px 0 0;color:#b9ceca;font-size:12px}.creator{color:#d8e5e1;font-size:12px}.mobile-nav{display:none}
+@media(max-width:850px){.navlinks{gap:13px}.service-grid{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr 1fr}.search-btn{grid-column:span 2}.tool-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.wrap{width:min(100% - 26px,1160px)}.topbar{height:65px}.navlinks{display:none}.brand{font-size:20px}.brand-mark{width:38px;height:38px}.topbar>.btn{padding:9px 13px;font-size:12px}.hero{min-height:430px;background-position:58% center}.hero-inner{padding:62px 0 85px}.hero p{font-size:14px}.search-panel{padding:16px;border-radius:18px}.search-title span{display:none}.fields{grid-template-columns:1fr 1fr;gap:9px}.field input,.field select{font-size:13px;padding:0 9px}.search-btn{grid-column:span 2;width:100%}section{padding:48px 0}.section-head h2{font-size:24px}.service-grid{gap:10px}.service-art{height:105px;font-size:45px}.service-body{padding:12px}.service h3{font-size:15px}.service p{font-size:11px}.tool-grid{grid-template-columns:1fr}.banner{padding:23px 19px;display:block}.banner h2{font-size:20px}.banner .btn{margin-top:15px}.mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid #e2ebe7;padding:7px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #092b3514}.mobile-nav a{text-align:center;font-size:10px;color:#64777a;display:grid;gap:1px;justify-items:center}.mobile-nav i{font-style:normal;font-size:19px;line-height:1.4}.mobile-nav a:first-child{color:#07977d;font-weight:bold}footer{padding-bottom:100px}.footer-inner{display:block}.creator{margin-top:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap topbar">
+<a class="brand" href="#"><span class="brand-mark">✦</span>ایران‌راه</a>
+<nav class="navlinks" aria-label="منوی اصلی"><a href="#services">خدمات سفر</a><a href="#business">همکاری با شرکت‌ها</a><a href="#marketers">بازاریاب‌ها</a><a href="#about">درباره ما</a></nav>
+<a class="btn" href="#search">شروع جست‌وجو</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap"><div class="hero-inner">
+<div class="eyebrow">سامانه هوشمند سفر و حمل‌ونقل ایران</div>
+<h1>از مبدأ تا مقصد،<br>همراه مطمئن سفر تو</h1>
+<p>راه‌های سفر، خدمات باربری و شرکت‌های حمل‌ونقل را در یک مسیر ساده پیدا کن. ایران‌راه برای ارتباط آسان‌تر میان مسافران، شرکت‌ها و رانندگان ساخته می‌شود.</p>
+<div class="hero-actions"><a class="btn" href="#search">جست‌وجوی مسیر　←</a><a class="btn btn-outline" href="#services">مشاهده خدمات</a></div>
+</div></div></section>
+<div class="wrap search-wrap"><div class="search-panel" id="search">
+<div class="search-title"><strong>جست‌وجوی سفر یا بار</strong><span>مبدأ و مقصدت را وارد کن</span></div>
+<div class="fields">
+<div class="field"><label for="from">مبدأ</label><input id="from" placeholder="مثلاً ایلام"></div>
+<div class="field"><label for="to">مقصد</label><input id="to" placeholder="مثلاً تهران"></div>
+<div class="field"><label for="kind">نوع خدمات</label><select id="kind"><option>همه خدمات</option><option>اتوبوس</option><option>قطار</option><option>هواپیما</option><option>تاکسی و سواری</option><option>باربری</option></select></div>
+<button class="btn search-btn" onclick="searchTrip()">جست‌وجو</button>
+</div><div id="result" class="result" aria-live="polite"></div>
+</div></div>
+<section id="services"><div class="wrap">
+<div class="section-head"><div class="kicker">خدمات ایران‌راه</div><h2>سفر و جابه‌جایی، یک‌جا و ساده</h2><p>از انتخاب وسیله سفر تا پیدا کردن خدمات حمل بار</p></div>
+<div class="service-grid">
+<article class="service"><div class="service-art">🚌</div><div class="service-body"><h3>اتوبوس بین‌شهری</h3><p>جست‌وجوی مسیرها و دسترسی به شرکت‌های مسافربری.</p><a href="#search">جست‌وجوی اتوبوس ←</a></div></article>
+<article class="service"><div class="service-art">📦</div><div class="service-body"><h3>باربری و حمل بار</h3><p>ارتباط با شرکت‌ها و رانندگان برای جابه‌جایی بار.</p><a href="#business">ورود به بخش باربری ←</a></div></article>
+<article class="service"><div class="service-art">🚆</div><div class="service-body"><h3>قطار و سفر ریلی</h3><p>معرفی مسیرهای ریلی و خدمات مرتبط با سفر.</p><a href="#search">بررسی مسیرها ←</a></div></article>
+<article class="service"><div class="service-art">✈️</div><div class="service-body"><h3>سفر هوایی</h3><p>دسترسی یکپارچه به اطلاعات سفرهای هوایی.</p><a href="#search">جست‌وجوی سفر ←</a></div></article>
+</div>
+<div class="notice"><b>توجه:</b> این نسخه، پیش‌نمایش رابط کاربری است. جست‌وجو در حال حاضر نمایشی است و رزرو واقعی، پرداخت آنلاین، اطلاعات زنده مسیرها و اتصال شرکت‌ها هنوز راه‌اندازی نشده‌اند.</div>
+</div></section>
+<section class="tools-section" id="business"><div class="wrap">
+<div class="section-head"><div class="kicker">برای همکاران</div><h2>همکاری در شبکه ایران‌راه</h2><p>امکانات اختصاصی برای توسعه‌دهندگان خدمات حمل‌ونقل</p></div>
+<div class="tool-grid">
+<div class="tool"><div class="tool-icon">🏢</div><div><h3>ثبت‌نام شرکت‌های حمل‌ونقل</h3><p>معرفی شرکت و مدیریت خدمات در پنل اختصاصی.</p></div></div>
+<div class="tool"><div class="tool-icon">🚚</div><div><h3>پنل رانندگان</h3><p>دسترسی رانندگان به درخواست‌ها و اطلاعات کاری.</p></div></div>
+<div class="tool" id="marketers"><div class="tool-icon">🤝</div><div><h3>پنل بازاریاب‌ها</h3><p>جذب مسافر، فروش و معرفی شرکت‌های جدید.</p></div></div>
+<div class="tool"><div class="tool-icon">💳</div><div><h3>کیف پول و حسابداری</h3><p>تفکیک درآمدها و محاسبه پورسانت‌ها.</p></div></div>
+<div class="tool"><div class="tool-icon">🗺️</div><div><h3>راهنمای مسیرها</h3><p>برنامه توسعه اطلاعات مسیرها در شهرهای ایران.</p></div></div>
+<div class="tool"><div class="tool-icon">🎧</div><div><h3>پشتیبانی و پیگیری</h3><p>مسیر ارتباط کاربران با پشتیبانی سامانه.</p></div></div>
+</div>
+</div></section>
+<section id="about"><div class="wrap"><div class="banner"><div><h2>همراه توسعه حمل‌ونقل ایران باش</h2><p>ایران‌راه؛ بستری برای اتصال مسافران، شرکت‌ها و فعالان حمل‌ونقل.</p></div><a class="btn" href="mailto:info@iranrah.example">ارتباط با ما</a></div></div></section>
+</main>
+<footer><div class="wrap footer-inner"><div><b>✦ ایران‌راه</b><p>راهی ساده‌تر برای سفر و جابه‌جایی در ایران</p></div><div class="creator">طراح و بنیان‌گذار: <b>Mohammadjavad Karimi</b><br>© ایران‌راه - نسخه آزمایشی رابط کاربری</div></div></footer>
+<nav class="mobile-nav" aria-label="دسترسی سریع"><a href="#"><i>⌂</i>خانه</a><a href="#search"><i>🎟️</i>بلیت</a><a href="#business"><i>📦</i>باربری</a><a href="#services"><i>🗺️</i>مسیرها</a><a href="#about"><i>☻</i>حساب من</a></nav>
+<script>
+function searchTrip(){
+ const from=document.getElementById('from').value.trim();
+ const to=document.getElementById('to').value.trim();
+ const kind=document.getElementById('kind').value;
+ const result=document.getElementById('result');
+ if(!from||!to){result.textContent='لطفاً مبدأ و مقصد را وارد کن.';return;}
+ result.textContent='درخواست نمایشی شما برای مسیر «'+from+'» به «'+to+'» در بخش «'+kind+'» ثبت شد. جست‌وجوی زنده و رزرو در نسخه بعدی فعال می‌شود.';
+}
+</script>
+</body></html>
