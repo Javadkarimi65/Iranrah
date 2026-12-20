@@ -119,6 +119,25 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- Prevent ordinary signed-in users from changing their own role.
+create or replace function public.prevent_profile_role_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.role is distinct from old.role and auth.uid() is not null then
+    raise exception 'Profile role changes require trusted administration';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger protect_profile_role
+  before update of role on public.profiles
+  for each row execute function public.prevent_profile_role_change();
+
 alter table public.profiles enable row level security;
 alter table public.companies enable row level security;
 alter table public.trips enable row level security;
@@ -132,7 +151,7 @@ create policy "profile_select_own" on public.profiles
 for select to authenticated using (id = (select auth.uid()));
 create policy "profile_update_own" on public.profiles
 for update to authenticated using (id = (select auth.uid()))
-with check (id = (select auth.uid()) and role = (select role from public.profiles p where p.id = (select auth.uid())));
+with check (id = (select auth.uid()));
 
 -- Companies: owners can create and view their own applications.
 create policy "company_insert_as_owner" on public.companies
