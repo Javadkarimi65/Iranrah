@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071f2b"><title>پنل کاربری | ایران‌راه</title>
+<style>
+:root{--navy:#071f2b;--teal:#16b99a;--gold:#f2bd61;--ink:#17343b;--muted:#71848a;--bg:#f2f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+header{background:var(--navy);color:white;padding:15px 0}.wrap{width:min(1120px,calc(100% - 28px));margin:auto}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:21px;font-weight:bold}.brand a{color:white;text-decoration:none}.btn{border:0;border-radius:11px;background:var(--gold);padding:10px 16px;font:inherit;font-weight:bold;cursor:pointer;color:#17343b}.btn.alt{background:#e8f4ef}.btn:disabled{opacity:.55;cursor:wait}
+main{padding:28px 0 70px}.welcome{background:linear-gradient(120deg,#0b3c46,#071f2b);color:white;border-radius:20px;padding:25px;margin-bottom:20px}.welcome h1{margin:0 0 5px;font-size:25px}.welcome p{margin:0;color:#d0e3de;font-size:13px}.meta{font-size:12px;color:#b9d4ce;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:white;border:1px solid #e1ebe7;border-radius:16px;padding:18px;box-shadow:0 5px 18px #153d3709}.card h2,.card h3{margin:0 0 8px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:12px}.wide{grid-column:1/-1}.stat{font-size:26px;font-weight:bold;color:#07866f}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.field input,.field select,.field textarea{width:100%;border:1px solid #dce7e4;border-radius:10px;padding:11px;font:inherit;background:#fbfdfc}.field textarea{min-height:75px}.formgrid .full{grid-column:1/-1}.notice{padding:13px 15px;border-radius:12px;background:#fff7e6;border:1px solid #f0dfb8;color:#755622;font-size:12px;margin:14px 0}.success{background:#e8f7ef;border:1px solid #c8ead8;color:#126447}.error{background:#fff0ee;border:1px solid #f2d0cb;color:#923b32}.muted{color:var(--muted);font-size:12px}.list{display:grid;gap:8px;margin-top:12px}.item{padding:11px;border:1px solid #e5eeea;border-radius:10px;font-size:13px;background:#fbfdfc}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.welcome h1{font-size:21px}.bar .btn{font-size:12px;padding:8px 10px}}
+</style></head>
+<body>
+<header><div class="wrap bar"><div class="brand"><a href="./">✦ ایران‌راه | پنل کاربری</a></div><div><button class="btn alt" onclick="location.href='./'">صفحه اصلی</button> <button class="btn" id="logout">خروج</button></div></div></header>
+<main class="wrap">
+<div id="loading" class="card">در حال بررسی حساب و بارگذاری پنل...</div>
+<div id="signedOut" class="card hidden"><h2>برای ورود به پنل، ابتدا وارد حساب شو.</h2><p class="muted">از صفحه اصلی ایران‌راه وارد شو و دوباره به این صفحه برگرد.</p><br><button class="btn" onclick="location.href='./'">رفتن به صفحه ورود</button></div>
+<div id="app" class="hidden">
+<section class="welcome"><h1 id="hello">پنل ایران‌راه</h1><p id="email"></p><div class="meta" id="role"></div></section>
+<div id="notice" class="notice hidden"></div>
+<div id="roleContent" class="grid"></div>
+</div></main>
+<footer>ایران‌راه · طراح و بنیان‌گذار: Mohammadjavad Karimi</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=window.supabase.createClient('https://wcehybnysulrsrfjkuwy.supabase.co','sb_publishable_QdQZiWn_eyzF8BGHMjH90w_EwrmZizJ');
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showNotice(message,type=''){const n=$('notice');n.textContent=message;n.className='notice '+type;}
+async function load(){
+ const {data:{user},error}=await sb.auth.getUser();
+ $('loading').classList.add('hidden');
+ if(error||!user){$('signedOut').classList.remove('hidden');return;}
+ $('app').classList.remove('hidden');$('email').textContent=user.email||'';
+ $('hello').textContent='خوش آمدی '+(user.user_metadata?.full_name||'به ایران‌راه');
+ const {data:profile,error:pe}=await sb.from('profiles').select('full_name,role,phone').eq('id',user.id).maybeSingle();
+ if(pe){showNotice('پروفایل هنوز از پایگاه داده خوانده نشد. ممکن است جدول profiles یا دسترسی آن هنوز آماده نباشد. جزئیات: '+pe.message,'error');$('role').textContent='حساب وارد شده';return;}
+ if(!profile){showNotice('حساب شما وارد شده، اما پروفایل پایگاه داده پیدا نشد. باید بررسی کنیم trigger ساخت پروفایل فعال باشد.','error');$('role').textContent='پروفایل ایجاد نشده';return;}
+ const role=profile.role||'passenger';$('role').textContent='نقش حساب: '+({admin:'مدیر سامانه',company:'شرکت حمل‌ونقل',marketer:'بازاریاب',passenger:'مسافر'}[role]||role);
+ if(role==='admin') renderAdmin();
+ else if(role==='company') renderCompany(user.id);
+ else if(role==='marketer') renderMarketer(user.id);
+ else renderPassenger(user.id);
+}
+function renderAdmin(){
+ $('roleContent').innerHTML=`
+ <article class="card"><h3>مدیریت کاربران</h3><p>مدیریت حساب‌ها و نقش‌ها فقط با دسترسی مدیریتی امن انجام می‌شود.</p></article>
+ <article class="card"><h3>شرکت‌های حمل‌ونقل</h3><p>بررسی مدارک، تأیید یا رد درخواست شرکت‌ها.</p></article>
+ <article class="card"><h3>سفرها و بلیت‌ها</h3><p>نظارت بر سفرها، رزروها و وضعیت خدمات.</p></article>
+ <article class="card"><h3>باربری</h3><p>پیگیری درخواست‌های حمل بار و وضعیت سفارش‌ها.</p></article>
+ <article class="card"><h3>بازاریاب و پورسانت</h3><p>تنظیم نرخ ثابت یا درصدی و کنترل پورسانت‌ها.</p></article>
+ <article class="card"><h3>کیف پول و تسویه</h3><p>گزارش گردش مالی و تسویه‌ها؛ عملیات مالی باید سمت سرور انجام شود.</p></article>
+ <article class="card wide"><h3>راه‌اندازی امن مدیریت مرکزی</h3><p>این حساب فقط زمانی مدیر واقعی است که نقش آن از مسیر امن مدیریت پایگاه داده تعیین شده باشد. برای جلوگیری از دسترسی غیرمجاز، این صفحه هیچ دکمه‌ای برای ارتقای خودکار نقش ندارد. دسترسی کامل مدیریتی و گزارش‌های سراسری بعد از نصب سیاست‌های RLS مخصوص مدیر فعال می‌شود.</p></article>`;
+}
+async function renderPassenger(uid){
+ $('roleContent').innerHTML=`
+ <article class="card"><h3>سفرهای من</h3><p>رزروهای ثبت‌شده با حساب شما.</p><div id="bookings" class="list"><div class="item">در حال بارگذاری...</div></div></article>
+ <article class="card"><h3>ثبت درخواست باربری</h3><p>مبدأ، مقصد و مشخصات بار را وارد کن.</p>
+ <form id="cargoForm" class="formgrid"><div class="field"><label>مبدأ</label><input name="origin" required></div><div class="field"><label>مقصد</label><input name="destination" required></div><div class="field full"><label>شرح بار</label><textarea name="desc" required></textarea></div><div class="field"><label>وزن تقریبی (کیلوگرم)</label><input name="weight" type="number" min="0.1" step="0.1"></div><div class="field"><label>شماره تماس</label><input name="phone" type="tel"></div><div class="full"><button class="btn">ثبت درخواست</button></div></form><div id="cargoMsg" class="muted"></div></article>
+ <article class="card"><h3>خدمات سفر</h3><p>جست‌وجوی مسیر و سرویس‌ها از صفحه اصلی انجام می‌شود. اتصال بلیت و پرداخت واقعی پس از اتصال شرکت‌ها فعال خواهد شد.</p><br><button class="btn" onclick="location.href='./#search'">جست‌وجوی مسیر</button></article>`;
+ const {data,error}=await sb.from('bookings').select('id,status,seat_count,total_price,created_at,trip_id').eq('passenger_id',uid).order('created_at',{ascending:false}).limit(20);
+ $('bookings').innerHTML=error?'<div class="item">رزروها فعلاً قابل خواندن نیستند: '+esc(error.message)+'</div>':(data?.length?data.map(b=>'<div class="item">رزرو '+esc(b.id.slice(0,8))+' · '+esc(b.status)+' · '+esc(b.seat_count)+' صندلی · '+esc(b.total_price)+' ریال</div>').join(''):'<div class="item">هنوز رزروی ثبت نشده است.</div>');
+ $('cargoForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const payload={customer_id:uid,origin:f.get('origin').trim(),destination:f.get('destination').trim(),cargo_description:f.get('desc').trim(),cargo_weight_kg:f.get('weight')?Number(f.get('weight')):null,contact_phone:f.get('phone').trim()||null};const m=$('cargoMsg');m.textContent='در حال ثبت...';const {error}=await sb.from('cargo_requests').insert(payload);m.textContent=error?'ثبت نشد: '+error.message:'درخواست باربری با موفقیت ثبت شد.';if(!error)e.target.reset();});
+}
+async function renderCompany(uid){
+ $('roleContent').innerHTML=`
+ <article class="card wide"><h3>درخواست ثبت شرکت</h3><p>اطلاعات شرکت را ثبت کن. تا زمان تأیید مدیر، وضعیت شرکت «در انتظار بررسی» خواهد بود.</p>
+ <form id="companyForm" class="formgrid"><div class="field"><label>نام شرکت</label><input name="name" required></div><div class="field"><label>شماره ثبت</label><input name="reg"></div><div class="field"><label>تلفن</label><input name="phone"></div><div class="field"><label>شهر</label><input name="city"></div><div class="field full"><label>نوع خدمات (مثلاً اتوبوس، باربری)</label><input name="types" placeholder="اتوبوس، باربری"></div><div class="full"><button class="btn">ارسال درخواست شرکت</button></div></form><div id="companyMsg" class="muted"></div></article>
+ <article class="card"><h3>سفرهای شرکت</h3><p>پس از تأیید شرکت، امکان ثبت و مدیریت سفرها در این بخش فعال می‌شود.</p></article>
+ <article class="card"><h3>گزارش عملکرد</h3><p>رزروها و درآمدها پس از تکمیل دسترسی‌های امن شرکت نمایش داده می‌شود.</p></article>`;
+ const {data,error}=await sb.from('companies').select('id,name,status,city,created_at').eq('owner_id',uid).order('created_at',{ascending:false});
+ if(!error&&data?.length){$('companyMsg').innerHTML=data.map(c=>'<div class="item">'+esc(c.name)+' · وضعیت: '+esc(c.status)+' · '+esc(c.city)+'</div>').join('');}
+ $('companyForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const types=f.get('types').split(/[،,]/).map(x=>x.trim()).filter(Boolean);const {error}=await sb.from('companies').insert({owner_id:uid,name:f.get('name').trim(),registration_number:f.get('reg').trim()||null,phone:f.get('phone').trim()||null,city:f.get('city').trim()||null,service_types:types});$('companyMsg').textContent=error?'درخواست ثبت نشد: '+error.message:'درخواست شرکت ثبت شد و در انتظار بررسی مدیر است.';if(!error)e.target.reset();});
+}
+async function renderMarketer(uid){
+ $('roleContent').innerHTML='<article class="card wide"><h3>پورسانت‌های من</h3><p>گزارش پورسانت‌هایی که برای حساب شما ثبت شده‌اند.</p><div id="commissions" class="list">در حال بارگذاری...</div></article><article class="card"><h3>معرفی شرکت</h3><p>پس از فعال‌سازی فرآیند ارجاع و کد بازاریابی، ثبت شرکت‌های معرفی‌شده در این بخش قرار می‌گیرد.</p></article><article class="card"><h3>کیف پول</h3><p>مانده و تسویه پس از پیاده‌سازی امن عملیات مالی نمایش داده خواهد شد.</p></article>';
+ const {data,error}=await sb.from('marketer_commissions').select('id,commission_type,rate,amount,status,created_at').eq('marketer_id',uid).order('created_at',{ascending:false}).limit(50);
+ $('commissions').innerHTML=error?'خواندن پورسانت‌ها ممکن نیست: '+esc(error.message):(data?.length?data.map(x=>'<div class="item">'+esc(x.amount)+' ریال · '+esc(x.commission_type)+' · '+esc(x.status)+'</div>').join(''):'هنوز پورسانتی ثبت نشده است.');
+}
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.href='./';});
+sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.href='./';});
+load().catch(e=>{ $('loading').textContent='خطا در بارگذاری پنل: '+e.message;});
+</script></body></html>
