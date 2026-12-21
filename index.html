@@ -83,13 +83,49 @@ async function refreshAuthState(){const box=document.getElementById('signedInBox
 async function signOutUser(){await iranrahSupabase.auth.signOut();document.getElementById('authMessage').textContent='از حساب خارج شدی.';refreshAuthState();}
 iranrahSupabase.auth.onAuthStateChange(()=>{refreshAuthState();});
 document.getElementById('authBackdrop').addEventListener('click',e=>{if(e.target.id==='authBackdrop')closeAuth();});
-function searchTrip(){
+function formatTripDate(value){
+ const d=new Date(value);
+ return new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(d);
+}
+function formatTripPrice(value){
+ return new Intl.NumberFormat('fa-IR').format(Number(value)||0)+' ریال';
+}
+async function searchTrip(){
  const from=document.getElementById('from').value.trim();
  const to=document.getElementById('to').value.trim();
  const kind=document.getElementById('kind').value;
  const result=document.getElementById('result');
  if(!from||!to){result.textContent='لطفاً مبدأ و مقصد را وارد کن.';return;}
- result.textContent='درخواست نمایشی شما برای مسیر «'+from+'» به «'+to+'» در بخش «'+kind+'» ثبت شد. جست‌وجوی زنده و رزرو در نسخه بعدی فعال می‌شود.';
+ result.textContent='در حال جست‌وجوی سفرهای ثبت‌شده...';
+ let query=iranrahSupabase.from('trips')
+  .select('id,origin,destination,departure_at,vehicle_type,seat_capacity,price')
+  .eq('status','published')
+  .ilike('origin','%'+from+'%')
+  .ilike('destination','%'+to+'%')
+  .gte('departure_at',new Date().toISOString())
+  .order('departure_at',{ascending:true})
+  .limit(30);
+ if(kind!=='همه خدمات') query=query.ilike('vehicle_type','%'+kind+'%');
+ try{
+  const {data,error}=await query;
+  if(error) throw error;
+  if(!data||data.length===0){
+   result.innerHTML='<div style="margin-top:12px;padding:15px;border-radius:13px;background:#fff8e9;color:#725322">فعلاً سفر منتشرشده‌ای برای این مسیر و نوع خدمات پیدا نشد. با ثبت سفر توسط شرکت‌های همکار، نتایج اینجا نمایش داده می‌شوند.</div>';
+   return;
+  }
+  result.innerHTML='<div style="margin-top:14px;display:grid;gap:10px">'+data.map(t=>
+   '<article style="padding:15px;border:1px solid #dcebe5;border-radius:14px;background:#f8fcfa;color:#17343b">'+
+   '<div style="font-weight:800;font-size:15px">'+escapeHtml(t.origin)+' ← '+escapeHtml(t.destination)+'</div>'+
+   '<div style="font-size:13px;color:#526b70;margin-top:5px">وسیله: '+escapeHtml(t.vehicle_type)+' · حرکت: '+escapeHtml(formatTripDate(t.departure_at))+'</div>'+
+   '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px"><b>'+escapeHtml(formatTripPrice(t.price))+'</b><span>ظرفیت اعلام‌شده: '+escapeHtml(t.seat_capacity)+' نفر</span></div>'+
+   '</article>'
+  ).join('')+'</div><div style="font-size:11px;color:#71848a;margin-top:8px">این نتایج از پایگاه داده ایران‌راه خوانده شده‌اند؛ رزرو و پرداخت آنلاین هنوز فعال نیست.</div>';
+ }catch(e){
+  result.textContent='جست‌وجو به پایگاه داده انجام نشد: '+(e.message||'خطای نامشخص')+' — دسترسی جدول سفرها و تنظیمات RLS باید بررسی شود.';
+ }
+}
+function escapeHtml(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 </script>
 </body></html>
