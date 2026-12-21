@@ -20,6 +20,28 @@ main{padding-top:34px}.welcome{position:relative;overflow:hidden;background:radi
 .grid{gap:16px}.card{border:1px solid #e3ebf1;border-radius:19px;padding:21px;box-shadow:0 8px 26px #102f430a;transition:box-shadow .2s,border-color .2s}.card:hover{box-shadow:0 14px 30px #102f4312;border-color:#c9e5df}.card h2,.card h3{color:#15364a;font-weight:800}.stat{color:#078f7a}.field input,.field select,.field textarea{border-radius:12px;border-color:#dce6ed;background:#f9fbfd;outline:none;transition:.2s}.field input:focus,.field select:focus,.field textarea:focus{border-color:#11b99a;box-shadow:0 0 0 4px #11b99a1c}.notice{border-radius:14px;line-height:2}.notice.success{background:#e9f8f1;border-color:#c9ead9}.notice.error{background:#fff1ef;border-color:#f1d3ce}.item{border-color:#e3ebf1;border-radius:12px;background:#f9fbfd;line-height:1.9}footer{color:#718394}
 @media(max-width:720px){main{padding-top:20px}.welcome{padding:23px;border-radius:20px}.card{padding:17px}}
 
+
+/* DESIGN 01 — matching navy and gold dashboard */
+:root{--navy:#071a2b;--teal:#0e9f88;--gold:#e8b85f;--ink:#172b3b;--muted:#788592;--bg:#f5f6f8}
+body{background:#f5f6f8;color:var(--ink)}
+header{background:linear-gradient(100deg,#061525,#102e43);border-bottom:2px solid #c99b48}
+.brand a{color:#fff}
+.btn{background:linear-gradient(135deg,#f7d995,#dba94f);color:#17283a}
+.btn.alt{background:#edf0f3;color:#18334a}
+.welcome{background:linear-gradient(110deg,#061525,#123b55);border:1px solid #c99b48;border-radius:20px;box-shadow:0 16px 36px #10283b22}
+.welcome:after{color:#e8bd6c12}
+.welcome h1{color:#fff}
+.meta{color:#f0d18e}
+.card{background:#fff;border:1px solid #e6e0d4;border-radius:16px;box-shadow:0 7px 22px #17283a0d;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;right:0;top:0;bottom:0;width:4px;background:linear-gradient(#e8bd6c,#a8792c)}
+.card h2,.card h3{color:#102d43}
+.stat{color:#a8792c}
+.field input,.field select,.field textarea{background:#fafbfc;border-color:#dfe4e8}
+.notice{border-radius:12px}
+.item{background:#fafbfc;border-color:#e6e0d4}
+footer{background:#071a2b;color:#d5dce2;padding:22px;margin-top:20px}
+@media(max-width:720px){.welcome{border-radius:17px}}
+
 </style></head>
 <body>
 <header><div class="wrap bar"><div class="brand"><a href="./">✦ ایران‌راه | پنل کاربری</a></div><div><button class="btn alt" onclick="location.href='./'">صفحه اصلی</button> <button class="btn" id="logout">خروج</button></div></div></header>
