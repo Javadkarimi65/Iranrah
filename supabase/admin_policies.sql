@@ -69,3 +69,21 @@ begin
   return new;
 end;
 $$;
+
+-- Configurable marketer commission rule (fixed amount or percentage).
+create table if not exists public.commission_settings (
+  id boolean primary key default true check (id = true),
+  commission_type text not null default 'fixed'
+    check (commission_type in ('fixed', 'percentage')),
+  rate numeric(14,2) not null default 0 check (rate >= 0),
+  updated_by uuid references public.profiles(id),
+  updated_at timestamptz not null default now()
+);
+insert into public.commission_settings (id, commission_type, rate)
+values (true, 'fixed', 0)
+on conflict (id) do nothing;
+alter table public.commission_settings enable row level security;
+drop policy if exists "commission_settings_admin_all" on public.commission_settings;
+create policy "commission_settings_admin_all" on public.commission_settings
+for all to authenticated using (public.is_admin())
+with check (public.is_admin());
