@@ -99,19 +99,43 @@ async function renderPassenger(uid){
  $('passengerCompanyForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const types=f.get('types').split(/[،,]/).map(x=>x.trim()).filter(Boolean);const m=$('passengerCompanyMsg');m.textContent='در حال ارسال درخواست...';const {error}=await sb.from('companies').insert({owner_id:uid,name:f.get('name').trim(),registration_number:f.get('reg').trim()||null,phone:f.get('phone').trim()||null,city:f.get('city').trim()||null,service_types:types});m.textContent=error?'درخواست ارسال نشد: '+error.message:'درخواست همکاری ثبت شد و در انتظار بررسی مدیر ایران‌راه است.';if(!error)e.target.reset();});
 }
 async function renderCompany(uid){
+ const {data:companies,error}=await sb.from('companies').select('id,name,status,city,service_types,created_at').eq('owner_id',uid).order('created_at',{ascending:false});
+ if(error){$('roleContent').innerHTML='<article class="card wide"><h3>اطلاعات شرکت</h3><p class="notice error">'+esc(error.message)+'</p></article>';return;}
+ const company=companies?.[0]||null;
+ if(!company){
+  $('roleContent').innerHTML=`
+  <article class="card wide"><h3>ثبت شرکت حمل‌ونقل</h3><p>ابتدا مشخصات شرکت را ثبت کن. پس از تأیید مدیر، امکان ثبت و مدیریت سفرها فعال می‌شود.</p>
+  <form id="companyForm" class="formgrid"><div class="field"><label>نام شرکت</label><input name="name" required></div><div class="field"><label>شماره ثبت</label><input name="reg"></div><div class="field"><label>تلفن</label><input name="phone"></div><div class="field"><label>شهر</label><input name="city"></div><div class="field full"><label>نوع خدمات (اتوبوس، سواری، باربری و ...)</label><input name="types" placeholder="اتوبوس، باربری" required></div><div class="full"><button class="btn">ارسال درخواست شرکت</button></div></form><div id="companyMsg" class="muted"></div></article>`;
+  $('companyForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const types=f.get('types').split(/[،,]/).map(x=>x.trim()).filter(Boolean);const m=$('companyMsg');m.textContent='در حال ارسال...';const {error}=await sb.from('companies').insert({owner_id:uid,name:f.get('name').trim(),registration_number:f.get('reg').trim()||null,phone:f.get('phone').trim()||null,city:f.get('city').trim()||null,service_types:types});m.textContent=error?'ثبت نشد: '+error.message:'درخواست شرکت ثبت شد و در انتظار تأیید مدیر است.';if(!error)await renderCompany(uid);});
+  return;
+ }
+ const approved=company.status==='approved';
  $('roleContent').innerHTML=`
- <article class="card wide"><h3>درخواست ثبت شرکت</h3><p>اطلاعات شرکت را ثبت کن. تا زمان تأیید مدیر، وضعیت شرکت «در انتظار بررسی» خواهد بود.</p>
- <form id="companyForm" class="formgrid"><div class="field"><label>نام شرکت</label><input name="name" required></div><div class="field"><label>شماره ثبت</label><input name="reg"></div><div class="field"><label>تلفن</label><input name="phone"></div><div class="field"><label>شهر</label><input name="city"></div><div class="field full"><label>نوع خدمات (مثلاً اتوبوس، باربری)</label><input name="types" placeholder="اتوبوس، باربری"></div><div class="full"><button class="btn">ارسال درخواست شرکت</button></div></form><div id="companyMsg" class="muted"></div></article>
- <article class="card"><h3>سفرهای شرکت</h3><p>پس از تأیید شرکت، امکان ثبت و مدیریت سفرها در این بخش فعال می‌شود.</p></article>
- <article class="card"><h3>گزارش عملکرد</h3><p>رزروها و درآمدها پس از تکمیل دسترسی‌های امن شرکت نمایش داده می‌شود.</p></article>`;
- const {data,error}=await sb.from('companies').select('id,name,status,city,created_at').eq('owner_id',uid).order('created_at',{ascending:false});
- if(!error&&data?.length){$('companyMsg').innerHTML=data.map(c=>'<div class="item">'+esc(c.name)+' · وضعیت: '+esc(c.status)+' · '+esc(c.city)+'</div>').join('');}
- $('companyForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const types=f.get('types').split(/[،,]/).map(x=>x.trim()).filter(Boolean);const {error}=await sb.from('companies').insert({owner_id:uid,name:f.get('name').trim(),registration_number:f.get('reg').trim()||null,phone:f.get('phone').trim()||null,city:f.get('city').trim()||null,service_types:types});$('companyMsg').textContent=error?'درخواست ثبت نشد: '+error.message:'درخواست شرکت ثبت شد و در انتظار بررسی مدیر است.';if(!error)e.target.reset();});
+ <article class="card wide"><h3>${esc(company.name)}</h3><p>شهر: ${esc(company.city||'ثبت نشده')} · وضعیت: <b>${esc(company.status)}</b></p><p class="muted">خدمات: ${esc((company.service_types||[]).join('، ')||'ثبت نشده')}</p>${approved?'':'<div class="notice">تا زمان تأیید شرکت توسط مدیر، امکان انتشار سفر وجود ندارد.</div>'}</article>
+ ${approved?`<article class="card wide"><h3>ثبت سفر جدید</h3><p>سفر پس از ثبت با وضعیت پیش‌نویس ایجاد می‌شود؛ انتشار عمومی باید پس از بررسی انجام شود.</p>
+ <form id="tripForm" class="formgrid"><div class="field"><label>مبدأ</label><input name="origin" required></div><div class="field"><label>مقصد</label><input name="destination" required></div><div class="field"><label>تاریخ و ساعت حرکت</label><input name="departure" type="datetime-local" required></div><div class="field"><label>نوع وسیله</label><select name="vehicle"><option>اتوبوس</option><option>سواری</option><option>مینی‌بوس</option><option>قطار</option><option>هواپیما</option><option>باربری</option></select></div><div class="field"><label>ظرفیت (نفر/واحد)</label><input name="capacity" type="number" min="1" required></div><div class="field"><label>قیمت (ریال)</label><input name="price" type="number" min="0" step="1000" required></div><div class="full"><button class="btn">ثبت سفر</button></div></form><div id="tripMsg" class="muted"></div></article>`:'}
+ <article class="card wide"><h3>سفرهای ثبت‌شده شرکت</h3><div id="companyTrips" class="list">در حال بارگذاری...</div></article>`;
+ if(approved){
+  $('tripForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const m=$('tripMsg');m.textContent='در حال ثبت سفر...';const departure=new Date(f.get('departure')).toISOString();const {error}=await sb.from('trips').insert({company_id:company.id,origin:f.get('origin').trim(),destination:f.get('destination').trim(),departure_at:departure,vehicle_type:f.get('vehicle'),seat_capacity:Number(f.get('capacity')),price:Number(f.get('price')),status:'draft'});m.textContent=error?'ثبت سفر ناموفق بود: '+error.message:'سفر به‌صورت پیش‌نویس ثبت شد.';if(!error){e.target.reset();await loadCompanyTrips(company.id);}});
+ }
+ await loadCompanyTrips(company.id);
+}
+async function loadCompanyTrips(companyId){
+ const box=$('companyTrips');if(!box)return;
+ const {data,error}=await sb.from('trips').select('id,origin,destination,departure_at,vehicle_type,seat_capacity,price,status').eq('company_id',companyId).order('departure_at',{ascending:true}).limit(50);
+ box.innerHTML=error?'<div class="item">خواندن سفرها ممکن نیست: '+esc(error.message)+'</div>':(data?.length?data.map(t=>'<div class="item"><b>'+esc(t.origin)+' ← '+esc(t.destination)+'</b><br>'+esc(t.vehicle_type)+' · '+esc(new Date(t.departure_at).toLocaleString('fa-IR'))+' · ظرفیت '+esc(t.seat_capacity)+' · '+esc(t.price)+' ریال · وضعیت: '+esc(t.status)+'</div>').join(''):'<div class="item">هنوز سفری ثبت نشده است.</div>');
 }
 async function renderMarketer(uid){
- $('roleContent').innerHTML='<article class="card wide"><h3>پورسانت‌های من</h3><p>گزارش پورسانت‌هایی که برای حساب شما ثبت شده‌اند.</p><div id="commissions" class="list">در حال بارگذاری...</div></article><article class="card"><h3>معرفی شرکت</h3><p>پس از فعال‌سازی فرآیند ارجاع و کد بازاریابی، ثبت شرکت‌های معرفی‌شده در این بخش قرار می‌گیرد.</p></article><article class="card"><h3>کیف پول</h3><p>مانده و تسویه پس از پیاده‌سازی امن عملیات مالی نمایش داده خواهد شد.</p></article>';
- const {data,error}=await sb.from('marketer_commissions').select('id,commission_type,rate,amount,status,created_at').eq('marketer_id',uid).order('created_at',{ascending:false}).limit(50);
- $('commissions').innerHTML=error?'خواندن پورسانت‌ها ممکن نیست: '+esc(error.message):(data?.length?data.map(x=>'<div class="item">'+esc(x.amount)+' ریال · '+esc(x.commission_type)+' · '+esc(x.status)+'</div>').join(''):'هنوز پورسانتی ثبت نشده است.');
+ $('roleContent').innerHTML='<article class="card wide"><h3>گزارش پورسانت‌های من</h3><p>پورسانت‌های ثبت‌شده برای حساب شما؛ محاسبه و پرداخت فقط از مسیر امن سمت سرور انجام می‌شود.</p><div id="commissions" class="list">در حال بارگذاری...</div></article><article class="card"><h3>کیف پول بازاریابی</h3><div id="walletBalance" class="stat">—</div><p class="muted">جمع تراکنش‌های ثبت‌شده در دفتر کیف پول</p><div id="walletLedger" class="list"></div></article><article class="card"><h3>معرفی شرکت‌ها</h3><p>ثبت ارتباط معرف با شرکت هنوز در ساختار فعلی دیتابیس تعریف نشده است؛ برای جلوگیری از ثبت پورسانت اشتباه، این بخش تا افزودن کد معرف/شناسه معرف فعال نمی‌شود.</p></article>';
+ const [comm,wallet]=await Promise.all([
+  sb.from('marketer_commissions').select('id,company_id,booking_id,commission_type,rate,amount,status,created_at').eq('marketer_id',uid).order('created_at',{ascending:false}).limit(50),
+  sb.from('wallet_transactions').select('id,amount,transaction_type,reference_id,note,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(100)
+ ]);
+ $('commissions').innerHTML=comm.error?'خواندن پورسانت‌ها ممکن نیست: '+esc(comm.error.message):(comm.data?.length?comm.data.map(x=>'<div class="item">'+esc(x.amount)+' ریال · '+(x.commission_type==='fixed'?'مبلغ ثابت':'درصدی')+' · نرخ '+esc(x.rate)+' · وضعیت '+esc(x.status)+' · '+esc(new Date(x.created_at).toLocaleDateString('fa-IR'))+'</div>').join(''):'هنوز پورسانتی ثبت نشده است.');
+ if(wallet.error){$('walletBalance').textContent='نامشخص';$('walletLedger').innerHTML='<div class="item">خواندن کیف پول ممکن نیست: '+esc(wallet.error.message)+'</div>';return;}
+ const balance=(wallet.data||[]).reduce((sum,x)=>sum+Number(x.amount||0),0);
+ $('walletBalance').textContent=new Intl.NumberFormat('fa-IR').format(balance)+' ریال';
+ $('walletLedger').innerHTML=wallet.data?.length?wallet.data.map(x=>'<div class="item">'+esc(x.amount)+' ریال · '+esc(x.transaction_type)+' · '+esc(x.note||'')+' · '+esc(new Date(x.created_at).toLocaleDateString('fa-IR'))+'</div>').join(''):'<div class="item">هنوز تراکنشی ثبت نشده است.</div>';
 }
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.href='./';});
 sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.href='./';});
