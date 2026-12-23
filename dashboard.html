@@ -123,19 +123,15 @@ async function renderCompany(uid){
 async function loadCompanyTrips(companyId){
  const box=$('companyTrips');if(!box)return;
  const {data,error}=await sb.from('trips').select('id,origin,destination,departure_at,vehicle_type,seat_capacity,price,status').eq('company_id',companyId).order('departure_at',{ascending:true}).limit(50);
- box.innerHTML=error?'<div class="item">خواندن سفرها ممکن نیست: '+esc(error.message)+'</div>':(data?.length?data.map(t=>'<div class="item"><b>'+esc(t.origin)+' ← '+esc(t.destination)+'</b><br>'+esc(t.vehicle_type)+' · '+esc(new Date(t.departure_at).toLocaleString('fa-IR'))+' · ظرفیت '+esc(t.seat_capacity)+' · '+esc(t.price)+' ریال · وضعیت: '+esc(t.status)+'</div>').join(''):'<div class="item">هنوز سفری ثبت نشده است.</div>');
+ box.innerHTML=error?'<div class="item">خواندن سفرها ممکن نیست: '+esc(error.message)+'</div>':(data?.length?data.map(t=>'<div class="item"><b>'+esc(t.origin)+' ← '+esc(t.destination)+'</b><br>'+esc(t.vehicle_type)+' · '+esc(new Date(t.departure_at).toLocaleString('fa-IR'))+' · ظرفیت '+esc(t.seat_capacity)+' · '+esc(t.price)+' ریال · وضعیت: '+esc(t.status)+(t.status==='cancelled'?'':'<br><button class="btn alt" type="button" onclick="changeTripStatus(\''+esc(t.id)+'\',\''+(t.status==='published'?'draft':'published')+'\')">'+(t.status==='published'?'توقف انتشار':'انتشار سفر')+'</button>')+'</div>').join(''):'<div class="item">هنوز سفری ثبت نشده است.</div>');
 }
-async function renderMarketer(uid){
- $('roleContent').innerHTML='<article class="card wide"><h3>گزارش پورسانت‌های من</h3><p>پورسانت‌های ثبت‌شده برای حساب شما؛ محاسبه و پرداخت فقط از مسیر امن سمت سرور انجام می‌شود.</p><div id="commissions" class="list">در حال بارگذاری...</div></article><article class="card"><h3>کیف پول بازاریابی</h3><div id="walletBalance" class="stat">—</div><p class="muted">جمع تراکنش‌های ثبت‌شده در دفتر کیف پول</p><div id="walletLedger" class="list"></div></article><article class="card"><h3>معرفی شرکت‌ها</h3><p>ثبت ارتباط معرف با شرکت هنوز در ساختار فعلی دیتابیس تعریف نشده است؛ برای جلوگیری از ثبت پورسانت اشتباه، این بخش تا افزودن کد معرف/شناسه معرف فعال نمی‌شود.</p></article>';
- const [comm,wallet]=await Promise.all([
-  sb.from('marketer_commissions').select('id,company_id,booking_id,commission_type,rate,amount,status,created_at').eq('marketer_id',uid).order('created_at',{ascending:false}).limit(50),
-  sb.from('wallet_transactions').select('id,amount,transaction_type,reference_id,note,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(100)
- ]);
- $('commissions').innerHTML=comm.error?'خواندن پورسانت‌ها ممکن نیست: '+esc(comm.error.message):(comm.data?.length?comm.data.map(x=>'<div class="item">'+esc(x.amount)+' ریال · '+(x.commission_type==='fixed'?'مبلغ ثابت':'درصدی')+' · نرخ '+esc(x.rate)+' · وضعیت '+esc(x.status)+' · '+esc(new Date(x.created_at).toLocaleDateString('fa-IR'))+'</div>').join(''):'هنوز پورسانتی ثبت نشده است.');
- if(wallet.error){$('walletBalance').textContent='نامشخص';$('walletLedger').innerHTML='<div class="item">خواندن کیف پول ممکن نیست: '+esc(wallet.error.message)+'</div>';return;}
- const balance=(wallet.data||[]).reduce((sum,x)=>sum+Number(x.amount||0),0);
- $('walletBalance').textContent=new Intl.NumberFormat('fa-IR').format(balance)+' ریال';
- $('walletLedger').innerHTML=wallet.data?.length?wallet.data.map(x=>'<div class="item">'+esc(x.amount)+' ریال · '+esc(x.transaction_type)+' · '+esc(x.note||'')+' · '+esc(new Date(x.created_at).toLocaleDateString('fa-IR'))+'</div>').join(''):'<div class="item">هنوز تراکنشی ثبت نشده است.</div>';
+async function changeTripStatus(tripId,nextStatus){
+ if(!['draft','published'].includes(nextStatus))return;
+ const {error}=await sb.from('trips').update({status:nextStatus}).eq('id',tripId);
+ if(error){showNotice('تغییر وضعیت سفر انجام نشد: '+error.message,'error');return;}
+ showNotice(nextStatus==='published'?'سفر منتشر شد و در جست‌وجوی عمومی نمایش داده می‌شود.':'انتشار سفر متوقف شد.','success');
+ const {data:company}=await sb.from('companies').select('id').eq('owner_id',(await sb.auth.getUser()).data.user.id).eq('status','approved').limit(1).maybeSingle();
+ if(company)await loadCompanyTrips(company.id);
 }
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.href='./';});
 sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.href='./';});
