@@ -17,39 +17,51 @@ $$;
 
 grant execute on function public.is_admin() to authenticated;
 
+drop policy if exists "profile_admin_select_all" on public.profiles;
 create policy "profile_admin_select_all" on public.profiles
 for select to authenticated using (public.is_admin());
+drop policy if exists "profile_admin_update_all" on public.profiles;
 create policy "profile_admin_update_all" on public.profiles
 for update to authenticated using (public.is_admin())
 with check (public.is_admin());
 
+drop policy if exists "company_admin_select_all" on public.companies;
 create policy "company_admin_select_all" on public.companies
 for select to authenticated using (public.is_admin());
+drop policy if exists "company_admin_update_all" on public.companies;
 create policy "company_admin_update_all" on public.companies
 for update to authenticated using (public.is_admin())
 with check (public.is_admin());
 
+drop policy if exists "trip_admin_select_all" on public.trips;
 create policy "trip_admin_select_all" on public.trips
 for select to authenticated using (public.is_admin());
+drop policy if exists "trip_admin_update_all" on public.trips;
 create policy "trip_admin_update_all" on public.trips
 for update to authenticated using (public.is_admin())
 with check (public.is_admin());
 
+drop policy if exists "booking_admin_select_all" on public.bookings;
 create policy "booking_admin_select_all" on public.bookings
 for select to authenticated using (public.is_admin());
+drop policy if exists "booking_admin_update_all" on public.bookings;
 create policy "booking_admin_update_all" on public.bookings
 for update to authenticated using (public.is_admin())
 with check (public.is_admin());
 
+drop policy if exists "cargo_admin_select_all" on public.cargo_requests;
 create policy "cargo_admin_select_all" on public.cargo_requests
 for select to authenticated using (public.is_admin());
+drop policy if exists "cargo_admin_update_all" on public.cargo_requests;
 create policy "cargo_admin_update_all" on public.cargo_requests
 for update to authenticated using (public.is_admin())
 with check (public.is_admin());
 
+drop policy if exists "commission_admin_select_all" on public.marketer_commissions;
 create policy "commission_admin_select_all" on public.marketer_commissions
 for select to authenticated using (public.is_admin());
 
+drop policy if exists "wallet_admin_select_all" on public.wallet_transactions;
 create policy "wallet_admin_select_all" on public.wallet_transactions
 for select to authenticated using (public.is_admin());
 
