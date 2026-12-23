@@ -78,7 +78,7 @@ async function load(){
 function renderAdmin(){
  $('roleContent').innerHTML=`
  <article class="card wide"><h3>مدیریت مرکزی ایران‌راه</h3><p>مدیریت درخواست شرکت‌ها، سفرها، باربری، رزروها و گزارش‌های مالی.</p><div class="notice">برای نمایش داده‌های سراسری، ابتدا فایل <b>supabase/admin_policies.sql</b> را در SQL Editor پروژه Supabase اجرا کن. تا پیش از اجرای آن، سیاست‌های امنیتی اجازه مشاهده اطلاعات همه کاربران را نمی‌دهند.</div></article>
- <article class="card"><h3>کاربران</h3><div id="adminUsers" class="list">در حال بارگذاری...</div></article>
+ <article class="card wide"><h3>تنظیم پورسانت بازاریاب</h3><p>روش محاسبه و نرخ پایه پورسانت را تعیین کن. واریز وجه همچنان باید از سرویس امن سمت سرور انجام شود.</p><form id="commissionSettingsForm" class="formgrid"><div class="field"><label>روش محاسبه</label><select name="commission_type"><option value="fixed">مبلغ ثابت برای هر فروش</option><option value="percentage">درصدی از مبلغ فروش</option></select></div><div class="field"><label>مبلغ ثابت (ریال) یا درصد</label><input name="rate" type="number" min="0" step="0.01" required></div><div class="full"><button class="btn">ذخیره تنظیمات پورسانت</button></div></form><div id="commissionSettingsMsg" class="muted"></div></article><article class="card"><h3>کاربران</h3><div id="adminUsers" class="list">در حال بارگذاری...</div></article>
  <article class="card"><h3>درخواست شرکت‌ها</h3><div id="adminCompanies" class="list">در حال بارگذاری...</div></article>
  <article class="card"><h3>درخواست‌های باربری</h3><div id="adminCargo" class="list">در حال بارگذاری...</div></article>
  <article class="card"><h3>سفرها</h3><div id="adminTrips" class="list">در حال بارگذاری...</div></article>
@@ -86,6 +86,14 @@ function renderAdmin(){
  <article class="card"><h3>پورسانت‌ها</h3><div id="adminCommissions" class="list">در حال بارگذاری...</div></article>
  <article class="card"><h3>تراکنش‌های کیف پول</h3><div id="adminWallet" class="list">در حال بارگذاری...</div></article>`;
  loadAdminData();
+ loadCommissionSettings();
+}
+async function loadCommissionSettings(){
+ const form=$('commissionSettingsForm');if(!form)return;
+ const {data,error}=await sb.from('commission_settings').select('commission_type,rate').eq('id',true).maybeSingle();
+ if(error){$('commissionSettingsMsg').textContent='تنظیمات هنوز در دیتابیس آماده نیستند. فایل admin_policies.sql را اجرا کن. '+error.message;return;}
+ if(data){form.elements.commission_type.value=data.commission_type;form.elements.rate.value=data.rate;}
+ form.addEventListener('submit',async e=>{e.preventDefault();const type=form.elements.commission_type.value;const rate=Number(form.elements.rate.value);const msg=$('commissionSettingsMsg');if(!Number.isFinite(rate)||rate<0){msg.textContent='نرخ معتبر وارد کن.';return;}msg.textContent='در حال ذخیره...';const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from('commission_settings').upsert({id:true,commission_type:type,rate,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'id'});msg.textContent=error?'ذخیره نشد: '+error.message:'تنظیمات پورسانت ذخیره شد.';});
 }
 async function loadAdminData(){
  const specs=[
@@ -113,9 +121,13 @@ async function loadAdminData(){
  }
 }
 async function adminCompanyStatus(id,status){
- const {error}=await sb.from('companies').update({status}).eq('id',id);
+ const {data:company,error}=await sb.from('companies').update({status}).eq('id',id).select('owner_id').single();
  if(error){showNotice('تغییر وضعیت شرکت انجام نشد: '+error.message,'error');return;}
- showNotice(status==='approved'?'شرکت تأیید شد.':'درخواست شرکت رد شد.','success');await loadAdminData();
+ if(status==='approved'){
+  const {error:roleError}=await sb.from('profiles').update({role:'company'}).eq('id',company.owner_id);
+  if(roleError){showNotice('شرکت تأیید شد، اما تغییر نقش حساب انجام نشد: '+roleError.message,'error');await loadAdminData();return;}
+ }
+ showNotice(status==='approved'?'شرکت تأیید شد و نقش حساب مالک به شرکت تغییر کرد.':'درخواست شرکت رد شد.','success');await loadAdminData();
 }
 async function adminCargoStatus(id,status){
  const {error}=await sb.from('cargo_requests').update({status}).eq('id',id);
