@@ -155,7 +155,10 @@ with check (id = (select auth.uid()));
 
 -- Companies: owners can create and view their own applications.
 create policy "company_insert_as_owner" on public.companies
-for insert to authenticated with check (owner_id = (select auth.uid()));
+for insert to authenticated with check (
+  owner_id = (select auth.uid())
+  and status = 'pending'::public.company_status
+);
 create policy "company_select_owner" on public.companies
 for select to authenticated using (owner_id = (select auth.uid()) or status = 'approved');
 
@@ -182,7 +185,11 @@ for select to authenticated using (passenger_id = (select auth.uid()));
 create policy "booking_insert_own" on public.bookings
 for insert to authenticated with check (
   passenger_id = (select auth.uid())
-  and exists (select 1 from public.trips t where t.id = trip_id and t.status = 'published')
+  and status = 'pending'::public.booking_status
+  and exists (
+    select 1 from public.trips t
+    where t.id = trip_id and t.status = 'published'::public.trip_status
+  )
 );
 
 -- Cargo requests: customers can create and view their own requests.
