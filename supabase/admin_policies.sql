@@ -33,6 +33,24 @@ for update to authenticated
 using (id = (select auth.uid()) or private.is_admin())
 with check (id = (select auth.uid()) or private.is_admin());
 
+-- New company applications must remain pending until an administrator reviews them.
+drop policy if exists company_insert_as_owner on public.companies;
+create policy company_insert_as_owner on public.companies
+for insert to authenticated
+with check (owner_id = (select auth.uid()) and status = 'pending'::public.company_status);
+
+-- New bookings must start pending and can only target a published trip.
+drop policy if exists booking_insert_own on public.bookings;
+create policy booking_insert_own on public.bookings
+for insert to authenticated
+with check (
+  passenger_id = (select auth.uid())
+  and status = 'pending'::public.booking_status
+  and exists (select 1 from public.trips t
+              where t.id = bookings.trip_id
+                and t.status = 'published'::public.trip_status)
+);
+
 -- Companies.
 drop policy if exists company_admin_select_all on public.companies;
 drop policy if exists company_admin_update_all on public.companies;
